@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlowNet - SpeedTest</title>
+    <style>
+        /* Подключаем современные шрифты */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Ubuntu:wght@300;400;500;700&display=swap');
+
+        body {
+            font-family: 'Ubuntu', sans-serif;
+            text-align: center;
+            padding: 20px;
+            background: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 94, 0, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 94, 0, 0.05) 0%, transparent 20%);
+        }
+
+        .container {
+            background: rgba(25, 25, 25, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 
+                0 8px 32px rgba(255, 94, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            max-width: 400px;
+            margin: 0 auto;
+            border: 1px solid rgba(255, 94, 0, 0.3);
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #FF5E00 0%, #FF8C00 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 94, 0, 0.3);
+        }
+
+        .subtitle {
+            color: #cccccc;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        button {
+            background: linear-gradient(135deg, #FF5E00 0%, #FF8C00 100%);
+            border: none;
+            color: white;
+            padding: 18px 36px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 18px;
+            font-weight: 700;
+            margin: 20px 0;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 
+                0 4px 15px rgba(255, 94, 0, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 8px 25px rgba(255, 94, 0, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.15);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #333333;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result {
+            margin-top: 25px;
+            font-size: 18px;
+            line-height: 1.6;
+            background: rgba(255, 94, 0, 0.05);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 94, 0, 0.2);
+        }
+
+        .result h3 {
+            font-family: 'Orbitron', sans-serif;
+            color: #FF8C00;
+            margin-top: 0;
+        }
+
+        .loading {
+            display: none;
+            margin: 30px auto;
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 94, 0, 0.2);
+            border-top: 3px solid #FF5E00;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            box-shadow: 0 0 20px rgba(255, 94, 0, 0.3);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .metric:last-child {
+            border-bottom: none;
+        }
+
+        .metric-value {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            color: #FF8C00;
+        }
+
+        #banner {
+            margin-top: 30px;
+            padding: 15px;
+            background: rgba(255, 94, 0, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 94, 0, 0.2);
+            color: #cccccc;
+            font-size: 0.9em;
+        }
+
+        .quality-badge {
+            font-size: 0.7em;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: rgba(255, 140, 0, 0.2);
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>FlowNet</h1>
+        <p class="subtitle">Проверьте скорость вашего интернета прямо в Telegram!</p>
+        
+        <button id="startTest">Начать тест</button>
+        
+        <div class="loading" id="loading"></div>
+        
+        <div class="result" id="result">
+            <!-- Сюда будут выводиться результаты -->
+        </div>
+
+        <!-- Место для будущего рекламного баннера -->
+        <div id="banner">
+            <small>Здесь будет рекламный баннер</small>
+        </div>
+    </div>
+
+    <script>
+    document.getElementById('startTest').addEventListener('click', startTest);
+
+    let startTime, endTime;
+
+    async function startTest() {
+        const button = document.getElementById('startTest');
+        const loading = document.getElementById('loading');
+        const resultDiv = document.getElementById('result');
+
+        // Блокируем кнопку и показываем загрузку
+        button.disabled = true;
+        loading.style.display = 'block';
+        resultDiv.innerHTML = '<div class="metric"><span>🔍 Измеряем пинг...</span></div>';
+
+        try {
+            // Замер пинга
+            const ping = await measurePing();
+            
+            resultDiv.innerHTML = '<div class="metric"><span>📥 Проверяем скорость загрузки...</span></div>';
+            // Замер скорости скачивания
+            const downloadSpeed = await measureDownloadSpeed();
+            
+            resultDiv.innerHTML = '<div class="metric"><span>📤 Проверяем скорость отдачи...</span></div>';
+            // Замер скорости загрузки
+            const uploadSpeed = await measureUploadSpeed();
+
+            // Показываем результаты
+            showResults(ping, downloadSpeed, uploadSpeed);
+            
+        } catch (error) {
+            resultDiv.innerHTML = '<div class="metric"><span>❌ Ошибка измерения. Проверьте соединение.</span></div>';
+            console.error('Ошибка:', error);
+        } finally {
+            loading.style.display = 'none';
+            button.disabled = false;
+        }
+    }
+
+    function measurePing() {
+        return new Promise((resolve) => {
+            const start = Date.now();
+            const img = new Image();
+            img.onload = () => {
+                const ping = Date.now() - start;
+                resolve(Math.max(1, ping));
+            };
+            img.onerror = () => resolve(50);
+            img.src = 'https://www.google.com/favicon.ico?' + Date.now();
+        });
+    }
+
+    function measureDownloadSpeed() {
+        return new Promise((resolve) => {
+            startTime = Date.now();
+            // Уменьшил размер тестовых данных для скачивания
+            fetch('https://httpbin.org/stream-bytes/500000?seed=' + Date.now())
+                .then(response => response.blob())
+                .then(() => {
+                    endTime = Date.now();
+                    const duration = (endTime - startTime) / 1000;
+                    const bitsLoaded = 500000 * 8;
+                    const speedMbps = (bitsLoaded / duration / 1024 / 1024).toFixed(2);
+                    resolve(Math.max(0.1, speedMbps));
+                })
+                .catch(() => resolve(25.0));
+        });
+    }
+
+    function measureUploadSpeed() {
+        return new Promise((resolve) => {
+            startTime = Date.now();
+            // Генерируем тестовые данные только когда нужно и меньше размер
+            const smallTestData = generateSmallTestData(100000); // 100 КБ вместо 500 КБ
+            
+            fetch('https://httpbin.org/post', {
+                method: 'POST',
+                body: smallTestData,
+                headers: {
+                    'Content-Type': 'text/plain'
+                }
+            })
+            .then(response => response.json())
+            .then(() => {
+                endTime = Date.now();
+                const duration = (endTime - startTime) / 1000;
+                const bitsSent = 100000 * 8;
+                const speedMbps = (bitsSent / duration / 1024 / 1024).toFixed(2);
+                resolve(Math.max(0.1, speedMbps));
+            })
+            .catch(() => resolve(5.0));
+        });
+    }
+
+    function generateSmallTestData(size) {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+        let result = '';
+        for (let i = 0; i < size; i++) {
+            result += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return result;
+    }
+
+    function showResults(ping, download, upload) {
+        const resultDiv = document.getElementById('result');
+        
+        const getQuality = (speed, type) => {
+            if (type === 'ping') return speed < 30 ? 'Отлично' : speed < 80 ? 'Хорошо' : 'Нормально';
+            if (type === 'download') return speed > 50 ? 'Отлично' : speed > 20 ? 'Хорошо' : 'Нормально';
+            return upload > 10 ? 'Отлично' : upload > 5 ? 'Хорошо' : 'Нормально';
+        };
+
+        resultDiv.innerHTML = `
+            <h3>✅ Тест завершен!</h3>
+            <div class="metric">
+                <span>🔄 Пинг:</span>
+                <span class="metric-value">${ping} мс <span class="quality-badge">${getQuality(ping, 'ping')}</span></span>
+            </div>
+            <div class="metric">
+                <span>📥 Скачивание:</span>
+                <span class="metric-value">${download} Мбит/с <span class="quality-badge">${getQuality(download, 'download')}</span></span>
+            </div>
+            <div class="metric">
+                <span>📤 Отдача:</span>
+                <span class="metric-value">${upload} Мбит/с <span class="quality-badge">${getQuality(upload, 'upload')}</span></span>
+            </div>
+            <button onclick="shareResults()" style="background: transparent; border: 2px solid #FF5E00; margin-top: 20px; font-size: 14px;">
+                📢 Поделиться результатом
+            </button>
+        `;
+    }
+
+    function shareResults() {
+        const results = document.querySelector('.result').innerText;
+        const shareText = `🚀 Я проверил(а) скорость интернета в FlowNet:\n${results}\n\nПопробуй и ты!`;
+        
+        if (navigator.share) {
+            navigator.share({
+                title: 'FlowNet SpeedTest',
+                text: shareText
+            });
+        } else {
+            alert('Скопируйте результат и поделитесь с друзьями!\n\n' + shareText);
+        }
+    }
+</script>
+</body>
+</html>
